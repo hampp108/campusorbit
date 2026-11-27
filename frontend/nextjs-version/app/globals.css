@@ -1,0 +1,335 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --cc-bg: #f8f6f0;
+  --cc-bg-canvas: #f8f6f0;
+  --cc-bg-surface: #ffffff;
+  --cc-bg-dark: #080a0d;
+  --cc-bg-charcoal: #15181d;
+  --cc-text: #171717;
+  --cc-text-main: #171717;
+  --cc-sidebar: #0b0d10;
+  --cc-charcoal: #15181d;
+  --cc-card: #ffffff;
+  --cc-orange: #ff8a00;
+  --cc-orange-deep: #ff6a2a;
+  --cc-orange-secondary: #ff6a2a;
+  --cc-amber: #f4b740;
+  --cc-amber-soft: #ffb45a;
+  --cc-yellow: #f4b740;
+  --cc-green: #2e9b6b;
+  --cc-red: #e94f4f;
+  --cc-border: #e6e2d8;
+  --cc-muted: #6b7280;
+
+  --cc-surface: #ffffff;
+  --cc-surface-muted: #f8f6f0;
+  --cc-text-primary: #171717;
+  --cc-text-secondary: #3f3f46;
+  --cc-text-muted: #6b7280;
+
+  --cc-font-display: var(--font-display), "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --cc-font-body: var(--font-body), "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cc-font-mono: var(--font-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dark {
+  --cc-bg: #0b0d10;
+  --cc-card: #15181d;
+  --cc-surface: #15181d;
+  --cc-surface-muted: #0b0d10;
+  --cc-border: #242933;
+  --cc-text-primary: #f8f6f0;
+  --cc-text-secondary: #d4d4d8;
+  --cc-text-muted: #9ca3af;
+}
+
+@layer base {
+  html {
+    font-family: var(--cc-font-body);
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--cc-surface-muted);
+    color: var(--cc-text-primary);
+    font-family: var(--cc-font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--cc-font-display);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #ff8a00;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--cc-font-display);
+}
+
+.font-sans-ui {
+  font-family: var(--cc-font-body);
+}
+
+.font-mono-tabular {
+  font-family: var(--cc-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.heading-hero {
+  font-family: var(--cc-font-display);
+  font-size: clamp(2.25rem, 4.4vw, 4.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.heading-section {
+  font-family: var(--cc-font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.heading-page {
+  font-family: var(--cc-font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.heading-card {
+  font-family: var(--cc-font-display);
+  font-size: 1.375rem;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.text-eyebrow {
+  font-family: var(--cc-font-body);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.text-meta {
+  font-family: var(--cc-font-body);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+@keyframes earthSpin {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes cloudSpin {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes orbitRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitRotateReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes gentleFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes nebulaDrift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.04);
+    opacity: 0.65;
+  }
+}
+
+@keyframes ambientGlowPulse {
+  0%,
+  100% {
+    opacity: 0.44;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes particleDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(8px, -16px, 0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-4px, -32px, 0);
+    opacity: 0.12;
+  }
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-earth-spin {
+  animation: earthSpin 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-cloud-spin {
+  animation: cloudSpin 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-slow {
+  animation: orbitRotate 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-medium {
+  animation: orbitRotateReverse 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-fast {
+  animation: orbitRotate 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-nebula-drift {
+  animation: nebulaDrift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-glow {
+  animation: ambientGlowPulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-particle-drift {
+  animation: particleDrift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-fade-slide-up {
+  animation: fadeSlideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *,
+.reduced-motion *::before,
+.reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.high-contrast {
+  --cc-border: #9ca3af;
+  --cc-text-muted: #1f2937;
+}
+
+.dark.high-contrast {
+  --cc-border: #6b7280;
+  --cc-text-muted: #e5e7eb;
+}

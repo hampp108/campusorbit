@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "subject_id": 1,
+    "exam_date": "2026-12-10",
+    "syllabus": "ER model; relational algebra; SQL; normalization; transactions"
+  },
+  {
+    "id": 2,
+    "user_id": 1,
+    "subject_id": 2,
+    "exam_date": "2026-12-16",
+    "syllabus": "Processes; CPU scheduling; synchronization; deadlocks; memory management"
+  },
+  {
+    "id": 3,
+    "user_id": 1,
+    "subject_id": 3,
+    "exam_date": "2026-12-19",
+    "syllabus": "OSI model; TCP/IP; routing; congestion control; transport protocols"
+  },
+  {
+    "id": 4,
+    "user_id": 1,
+    "subject_id": 4,
+    "exam_date": "2026-12-22",
+    "syllabus": "SDLC; requirements; design; testing; maintenance"
+  },
+  {
+    "id": 5,
+    "user_id": 1,
+    "subject_id": 5,
+    "exam_date": "2026-12-24",
+    "syllabus": "Matrices; differential equations; probability; numerical methods"
+  }
+]

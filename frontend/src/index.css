@@ -1,0 +1,261 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "./styles/variables.css";
+
+@layer base {
+  html {
+    font-family: var(--cc-font-body);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--cc-surface-muted);
+    color: var(--cc-text-primary);
+    overflow-x: hidden;
+    line-height: 1.65;
+    font-size: 15px;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--cc-font-display);
+  }
+
+  .font-sans-ui {
+    font-family: var(--cc-font-body);
+  }
+
+  .font-mono-tabular {
+    font-family: var(--cc-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #FF8A00;
+    outline-offset: 2px;
+  }
+}
+
+/* Reusable editorial typography tokens */
+.heading-hero {
+  font-family: var(--cc-font-display);
+  font-size: clamp(2.6rem, 5.2vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+
+.heading-section {
+  font-family: var(--cc-font-display);
+  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.heading-page {
+  font-family: var(--cc-font-display);
+  font-size: clamp(1.75rem, 2.6vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.015em;
+  font-weight: 600;
+}
+
+.heading-card {
+  font-family: var(--cc-font-display);
+  font-size: 1.375rem;
+  line-height: 1.24;
+  letter-spacing: -0.01em;
+  font-weight: 600;
+}
+
+.text-eyebrow {
+  font-family: var(--cc-font-body);
+  font-size: 0.7rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.text-meta {
+  font-family: var(--cc-font-body);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}
+
+/* Lightweight GPU-composited cosmic & UI animations */
+@keyframes earthSpin {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes cloudSpin {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+@keyframes orbitRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orbitRotateReverse {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes gentleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes nebulaDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate3d(12px, -10px, 0) scale(1.04);
+    opacity: 0.65;
+  }
+}
+
+@keyframes ambientGlowPulse {
+  0%, 100% {
+    opacity: 0.42;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.03);
+  }
+}
+
+@keyframes particleDrift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0.15;
+  }
+  50% {
+    transform: translate3d(10px, -18px, 0);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(-4px, -36px, 0);
+    opacity: 0.12;
+  }
+}
+
+.animate-earth-spin {
+  animation: earthSpin 52s linear infinite;
+  will-change: transform;
+}
+
+.animate-cloud-spin {
+  animation: cloudSpin 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-slow {
+  animation: orbitRotate 36s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-medium {
+  animation: orbitRotateReverse 24s linear infinite;
+  will-change: transform;
+}
+
+.animate-orbit-fast {
+  animation: orbitRotate 18s linear infinite;
+  will-change: transform;
+}
+
+.animate-star-twinkle {
+  animation: starTwinkle 4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-gentle-float {
+  animation: gentleFloat 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-nebula-drift {
+  animation: nebulaDrift 16s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-ambient-glow {
+  animation: ambientGlowPulse 7s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-particle-drift {
+  animation: particleDrift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion *, .reduced-motion *::before, .reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+.high-contrast {
+  --cc-border: #9CA3AF;
+  --cc-text-muted: #1F2937;
+}
+
+.dark.high-contrast {
+  --cc-border: #6B7280;
+  --cc-text-muted: #E5E7EB;
+}
+

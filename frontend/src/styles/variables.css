@@ -1,0 +1,35 @@
+:root {
+  --cc-bg: #F8F6F0;
+  --cc-text: #171717;
+  --cc-sidebar: #0B0D10;
+  --cc-charcoal: #15181D;
+  --cc-card: #FFFFFF;
+  --cc-orange: #FF8A00;
+  --cc-orange-secondary: #FF6A2A;
+  --cc-green: #2E9B6B;
+  --cc-yellow: #F4B740;
+  --cc-red: #E94F4F;
+  --cc-border: #E6E2D8;
+  --cc-muted: #6B7280;
+
+  --cc-surface: #FFFFFF;
+  --cc-surface-muted: #F8F6F0;
+  --cc-text-primary: #171717;
+  --cc-text-secondary: #3F3F46;
+  --cc-text-muted: #6B7280;
+
+  --cc-font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --cc-font-body: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --cc-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+.dark {
+  --cc-bg: #0B0D10;
+  --cc-card: #15181D;
+  --cc-surface: #15181D;
+  --cc-surface-muted: #0B0D10;
+  --cc-border: #242933;
+  --cc-text-primary: #F8F6F0;
+  --cc-text-secondary: #D4D4D8;
+  --cc-text-muted: #9CA3AF;
+}

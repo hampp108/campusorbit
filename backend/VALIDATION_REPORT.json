@@ -1,0 +1,34 @@
+{
+  "backend": "Campus Copilot",
+  "revision": "Backend MVP upgrade",
+  "implemented": [
+    "Student registration and login with PBKDF2 password hashing",
+    "Signed bearer access tokens",
+    "Protected reminder CRUD, assignment updates, PDF uploads and chat",
+    "Dashboard aggregation and upcoming academic views",
+    "Chat history scoped to authenticated account",
+    "SQLite FTS5 fallback for document search when ChromaDB is unavailable",
+    "PDF upload filename sanitization and bounded file reads",
+    "CORS origin trimming and database indexes",
+    "API smoke-test guide and pytest test suite"
+  ],
+  "validation": {
+    "python_syntax": "passed for all Python source files",
+    "api_smoke_tests": "passed using FastAPI TestClient with ChromaDB calls stubbed",
+    "tested_flows": [
+      "health endpoint",
+      "registration and bearer token validation",
+      "dashboard and academic endpoints",
+      "reminder create/list/update/delete",
+      "unauthorized write rejection",
+      "document search SQLite fallback",
+      "authenticated chat and chat history"
+    ],
+    "not_verified": "Full ChromaDB/Sentence Transformers runtime and live Groq API require installing requirements and configuring credentials on the target machine."
+  },
+  "security_notes": [
+    "Set a unique random JWT_SECRET in backend/.env before deployment.",
+    "GROQ_API_KEY is optional and must never be committed.",
+    "Demo academic read endpoints still expose the bundled fictional dataset; implement full per-student read isolation and admin provisioning before public production deployment."
+  ]
+}

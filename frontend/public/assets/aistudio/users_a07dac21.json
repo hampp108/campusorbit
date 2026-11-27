@@ -1,0 +1,11 @@
+[
+  {
+    "id": 1,
+    "username": "student1",
+    "password_demo": "demo123",
+    "name": "Riya Sharma",
+    "branch": "Computer Science",
+    "semester": 5,
+    "attendance_threshold": 75
+  }
+]

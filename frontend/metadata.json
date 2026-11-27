@@ -1,0 +1,8 @@
+{
+  "name": "Remix Remix CampusOrbit",
+  "description": "CampusOrbit – Your Intelligent Campus Companion. An AI-powered student productivity platform with a cosmic editorial interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
