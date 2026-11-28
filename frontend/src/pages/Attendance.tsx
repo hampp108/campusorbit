@@ -125,6 +125,15 @@ export const Attendance: React.FC = () => {
         </div>}
       </section>
 
+      {user.usn.startsWith('DEMO') && (
+        <section className="mb-5 rounded-xl border border-[#E8C77A] bg-[#FFF8E8] dark:bg-[#2A2418] dark:border-[#6B5528] px-4 py-3">
+          <p className="text-sm font-semibold text-[#795817] dark:text-[#F3D58B]">Sample demo attendance</p>
+          <p className="text-xs text-[#795817] dark:text-[#E8D7AE] mt-1">
+            These illustrative figures are for demonstration only and are not official college records. Upload your own attendance PDF to replace them.
+          </p>
+        </section>
+      )}
+
       {/* OVERALL ATTENDANCE + SUBJECT CHART */}
       {attendance.length === 0 ? (
         <section className="mb-7 rounded-xl border border-dashed border-[#D6D0C4] dark:border-[#343A46] bg-white dark:bg-[#15181D] p-10 text-center">
