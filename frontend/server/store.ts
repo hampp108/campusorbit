@@ -43,25 +43,50 @@ class StoreManager {
       { name: 'Syed Shaguftah Mahnoor', usn: 'DEMO004' },
       { name: 'Siddhika Karthik', usn: 'DEMO005' },
     ];
+    const samplePercentages: Record<string, number[]> = {
+      DEMO001: [82, 78, 91, 86],
+      DEMO002: [76, 84, 88, 80],
+      DEMO003: [89, 73, 92, 85],
+      DEMO004: [81, 87, 77, 90],
+      DEMO005: [85, 79, 88, 83],
+    };
 
     for (const student of students) {
-      const existing = this.findUserByIdentifier(student.usn);
+      let account = this.findUserByIdentifier(student.usn);
 
-      if (existing) {
+      if (account) {
         const { salt, hash } = hashPassword('campus123');
-        existing.passwordSalt = salt;
-        existing.passwordHash = hash;
-        continue;
+        account.passwordSalt = salt;
+        account.passwordHash = hash;
+      } else {
+        account = this.createUser({
+          name: student.name,
+          email: `${student.usn.toLowerCase()}@campusorbit.demo`,
+          usn: student.usn,
+          department: 'Computer Science and Engineering',
+          semester: '5',
+          password: 'campus123',
+        });
       }
 
-      this.createUser({
-        name: student.name,
-        email: `${student.usn.toLowerCase()}@campusorbit.demo`,
-        usn: student.usn,
-        department: 'Computer Science and Engineering',
-        semester: '5',
-        password: 'campus123',
-      });
+      const workspace = this.db.workspaces[account.profile.userId];
+      if (workspace && workspace.attendance.length === 0) {
+        workspace.attendance = workspace.subjects.slice(0, 4).map((subject, index) => {
+          const total = 50 + index * 2;
+          const percentage = samplePercentages[student.usn][index];
+          return {
+            id: `demo-att-${student.usn}-${subject.id}`,
+            recordId: account!.profile.userId * 100 + index + 1,
+            subjectId: subject.id,
+            courseCode: subject.code,
+            courseName: subject.name,
+            subjectColor: subject.color,
+            attended: Math.round((total * percentage) / 100),
+            total,
+            requiredPercentage: account!.profile.attendanceThreshold,
+          };
+        });
+      }
     }
 
     this.saveDb();
