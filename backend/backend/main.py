@@ -42,7 +42,7 @@ def vector_count():
     return collection_count()
 
 try:
-    import fitz  # PyMuPDF
+    import pymupdf as fitz
 except ImportError:
     fitz = None
 
