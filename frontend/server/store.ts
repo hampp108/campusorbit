@@ -36,24 +36,35 @@ class StoreManager {
   }
 
   private ensureDemoAccount(): void {
-    const existing = this.findUserByIdentifier('DEMO003');
+    const students = [
+      { name: 'Vanshika', usn: 'DEMO001' },
+      { name: 'Pooja Chandrakar', usn: 'DEMO002' },
+      { name: 'Seemakurthi Koushitha', usn: 'DEMO003' },
+      { name: 'Syed Shaguftah Mahnoor', usn: 'DEMO004' },
+      { name: 'Siddhika Karthik', usn: 'DEMO005' },
+    ];
 
-    if (existing) {
-      const { salt, hash } = hashPassword('campus123');
-      existing.passwordSalt = salt;
-      existing.passwordHash = hash;
-      this.saveDb();
-      return;
+    for (const student of students) {
+      const existing = this.findUserByIdentifier(student.usn);
+
+      if (existing) {
+        const { salt, hash } = hashPassword('campus123');
+        existing.passwordSalt = salt;
+        existing.passwordHash = hash;
+        continue;
+      }
+
+      this.createUser({
+        name: student.name,
+        email: `${student.usn.toLowerCase()}@campusorbit.demo`,
+        usn: student.usn,
+        department: 'Computer Science and Engineering',
+        semester: '5',
+        password: 'campus123',
+      });
     }
 
-    this.createUser({
-      name: 'Seemakurthi Koushitha',
-      email: 'demo003@campusorbit.demo',
-      usn: 'DEMO003',
-      department: 'Computer Science and Engineering',
-      semester: '5',
-      password: 'campus123',
-    });
+    this.saveDb();
   }
 
   private loadDb(): DatabaseState {
