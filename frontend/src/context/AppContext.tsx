@@ -239,7 +239,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return;
         }
         if (!cancelled && sessionRes.user) {
-          applyWorkspace(createEmptyWorkspace(sessionRes.user));
+          const workspace = await dashboardService.fetchWorkspace();
+          if (!cancelled) applyWorkspace(workspace);
         }
       } catch {
         if (!cancelled) clearWorkspace();
@@ -301,7 +302,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const loginWithWorkspace = useCallback(
     (auth: AuthResponse) => {
-      applyWorkspace(createEmptyWorkspace(auth.user));
+      applyWorkspace(auth.workspace);
       addToast({
         type: 'success',
         title: `Welcome back, ${auth.user.name.split(' ')[0]}`,
@@ -326,12 +327,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [clearWorkspace, addToast]);
 
   const refreshWorkspace = useCallback(async () => {
+    const workspace = await dashboardService.fetchWorkspace();
+    applyWorkspace(workspace);
     addToast({
-      type: 'info',
-      title: 'Workspace sync unavailable',
-      description: 'Personal academic data sync will be enabled when the backend workspace API is ready.',
+      type: 'success',
+      title: 'Workspace refreshed',
+      description: 'Your academic data has been updated.',
     });
-  }, [addToast]);
+  }, [applyWorkspace, addToast]);
 
   const updateProfile = useCallback(
     async (updated: Partial<StudentProfile>) => {

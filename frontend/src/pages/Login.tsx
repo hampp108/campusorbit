@@ -11,9 +11,46 @@ import { AuthLayout } from '../layouts/AuthLayout';
 import { authService } from '../services/authService';
 
 const DEMO_STUDENTS = [
-  { usn: '1NT24CS084', name: 'Riya Sharma', meta: 'CS · Sem 5' },
-  { usn: '1NT24EC042', name: 'Aarav Kulkarni', meta: 'EC · Sem 3' },
-  { usn: '1NT24IS019', name: 'Meera Nair', meta: 'IS · Sem 7' },
+  { usn: '1NT24CS084', name: 'Riya Sharma', meta: 'CS · Sem 5', password: 'demo123' },
+  { usn: '1NT24EC042', name: 'Aarav Kulkarni', meta: 'EC · Sem 3', password: 'demo123' },
+  { usn: '1NT24IS019', name: 'Meera Nair', meta: 'IS · Sem 7', password: 'demo123' },
+  { usn: 'DEMO001', name: 'Vanshika', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO002', name: 'Pooja Chandrakar', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO003', name: 'Seemakurthi Koushitha', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO004', name: 'Syed Shaguftah Mahnoor', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO005', name: 'Siddhika Karthik', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO006', name: 'Ananya Sharma', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO007', name: 'Aditya Rao', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO008', name: 'Priya Nair', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO009', name: 'Rahul Verma', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO010', name: 'Sneha Reddy', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO011', name: 'Arjun Kumar', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO012', name: 'Meghana Shetty', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO013', name: 'Karthik Patel', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO014', name: 'Aishwarya Das', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO015', name: 'Rohan Gupta', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO016', name: 'Divya Menon', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO017', name: 'Nikhil Joshi', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO018', name: 'Pallavi Rao', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO019', name: 'Sanjay Kumar', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO020', name: 'Keerthana R', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO021', name: 'Varun Hegde', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO022', name: 'Shreya Iyer', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO023', name: 'Abhishek Singh', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO024', name: 'Nandini Gowda', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO025', name: 'Vivek Anand', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO026', name: 'Harini S', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO027', name: 'Manoj Bhat', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO028', name: 'Pavithra M', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO029', name: 'Siddharth Jain', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO030', name: 'Akshaya Rao', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO031', name: 'Darshan K', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO032', name: 'Tanvi Kulkarni', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO033', name: 'Girish Naik', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO034', name: 'Monisha B', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO035', name: 'Pranav Shetty', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO036', name: 'Sahana R', meta: 'Student · Demo', password: 'campus123' },
+  { usn: 'DEMO037', name: 'Akash Yadav', meta: 'Student · Demo', password: 'campus123' },
 ] as const;
 
 export const Login: React.FC = () => {
@@ -84,15 +121,40 @@ export const Login: React.FC = () => {
     }
   };
 
+
+  const handleForgotSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!resetEmail.trim() || !resetEmail.includes('@')) {
+      setResetError('Enter a valid college email address.');
+      return;
+    }
+
+    setResetError('');
+    setForgotOpen(false);
+
+    addToast({
+      type: 'info',
+      title: 'Demo password reset preview',
+      description: `Team demo accounts use password "campus123". The three original accounts use "demo123". In production, a reset link would be sent to ${resetEmail}.`,
+    });
+
+    setResetEmail('');
+  };
+
   const handleDemoAccess = async (demoUsn = '1NT24CS084') => {
+    const student = DEMO_STUDENTS.find((s) => s.usn === demoUsn);
+    const demoPassword = student?.password ?? 'campus123';
+
     setLoading(true);
     setFormError('');
     setUsn(demoUsn);
-    setPassword('demo123');
+    setPassword(demoPassword);
+
     try {
       const response = await authService.login({
         usn: demoUsn,
-        password: 'demo123',
+        password: demoPassword,
         rememberMe,
       });
       setSucceeded(true);
@@ -110,21 +172,6 @@ export const Login: React.FC = () => {
     }
   };
 
-  const handleForgotSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!resetEmail.trim() || !resetEmail.includes('@')) {
-      setResetError('Enter a valid college email address.');
-      return;
-    }
-    setResetError('');
-    setForgotOpen(false);
-    addToast({
-      type: 'info',
-      title: 'Demo password reset preview',
-      description: `Demo accounts all use password "demo123". In production, a reset link would be sent to ${resetEmail}.`,
-    });
-    setResetEmail('');
-  };
 
   return (
     <AuthLayout>
@@ -183,7 +230,7 @@ export const Login: React.FC = () => {
             label="Password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
-            placeholder="Enter your password (demo: demo123)"
+            placeholder="Enter your password"
             value={password}
             onChange={(e) => {
               setPassword(e.target.value);
@@ -262,44 +309,72 @@ export const Login: React.FC = () => {
           <div className="h-px flex-1 bg-white/12" />
         </div>
 
-        <div className="space-y-2.5">
-          <button
-            type="button"
-            onClick={() => handleDemoAccess('1NT24CS084')}
-            disabled={loading || succeeded}
-            className="w-full min-h-[42px] px-4 py-2 rounded-lg border border-dashed border-[#FF8A00]/60 bg-[#FF8A00]/12 hover:bg-[#FF8A00]/20 hover:border-[#FF8A00] hover:-translate-y-0.5 active:translate-y-0 text-xs font-medium text-[#FF8A00] flex items-center justify-center gap-2 transition-all duration-150 cursor-pointer disabled:opacity-55"
-          >
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Enter Demo Workspace (USN: 1NT24CS084)</span>
-          </button>
-
-          <div className="rounded-lg border border-white/10 bg-[#0B0D10]/55 p-3">
-            <div className="flex items-center justify-between gap-2 text-[11px] text-[#9CA3AF] mb-2">
-              <span>Quick-switch seeded students</span>
-              <span className="font-mono text-white/80">Pass: demo123</span>
+        <div className="space-y-4">
+          <div className="rounded-xl border border-[#FF8A00]/30 bg-[#FF8A00]/[0.06] p-3">
+            <div className="mb-3">
+              <h3 className="text-sm font-semibold text-white">Our Team</h3>
+              <p className="text-[11px] text-[#9CA3AF] mt-1">
+                Meet the five members of our team. Select a profile to enter.
+              </p>
             </div>
-            <div className="grid grid-cols-3 gap-1.5">
-              {DEMO_STUDENTS.map((s) => (
+            <div className="grid grid-cols-2 gap-2">
+              {DEMO_STUDENTS.filter((s) =>
+                ['DEMO001', 'DEMO002', 'DEMO003', 'DEMO004', 'DEMO005'].includes(s.usn)
+              ).map((s) => (
                 <button
                   key={s.usn}
                   type="button"
                   disabled={loading || succeeded}
                   onClick={() => handleDemoAccess(s.usn)}
-                  className="text-left rounded-md border border-white/10 bg-white/[0.03] hover:border-[#FF8A00]/65 hover:bg-[#FF8A00]/10 px-2 py-1.5 transition-colors cursor-pointer"
+                  className="text-left rounded-lg border border-[#FF8A00]/25 bg-white/[0.04] hover:border-[#FF8A00] hover:bg-[#FF8A00]/10 p-3 transition-all cursor-pointer disabled:opacity-55"
                 >
-                  <div className="font-mono text-[10px] font-semibold text-[#FF8A00] truncate">
+                  <div className="text-sm text-white font-semibold leading-snug">
+                    {s.name}
+                  </div>
+                  <div className="font-mono text-[10px] text-[#FF8A00] mt-1">
+                    Login ID: {s.usn}
+                  </div>
+                  <div className="text-[10px] text-[#9CA3AF] mt-1">
+                    Team Member
+                  </div>
+                </button>
+              ))}
+            </div>
+            <p className="text-[10px] text-[#9CA3AF] mt-3">
+              Team demo password: campus123
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-white/10 bg-[#0B0D10]/55 p-3">
+            <div className="mb-3">
+              <h3 className="text-sm font-semibold text-white">Other Students</h3>
+              <p className="text-[11px] text-[#9CA3AF] mt-1">
+                Select any student to enter their workspace.
+              </p>
+            </div>
+            <div className="max-h-64 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {DEMO_STUDENTS.filter((s) =>
+                !['DEMO001', 'DEMO002', 'DEMO003', 'DEMO004', 'DEMO005'].includes(s.usn)
+              ).map((s) => (
+                <button
+                  key={s.usn}
+                  type="button"
+                  disabled={loading || succeeded}
+                  onClick={() => handleDemoAccess(s.usn)}
+                  className="text-left rounded-md border border-white/10 bg-white/[0.03] hover:border-[#FF8A00]/65 hover:bg-[#FF8A00]/10 p-2 transition-colors cursor-pointer disabled:opacity-55"
+                >
+                  <div className="text-[11px] text-white font-medium leading-snug">
+                    {s.name}
+                  </div>
+                  <div className="font-mono text-[10px] text-[#FF8A00] mt-1">
                     {s.usn}
                   </div>
-                  <div className="text-[11px] text-white font-medium truncate">
-                    {s.name.split(' ')[0]}
-                  </div>
-                  <div className="text-[10px] text-[#9CA3AF] truncate">{s.meta}</div>
+                  <div className="text-[10px] text-[#9CA3AF] mt-1">{s.meta}</div>
                 </button>
               ))}
             </div>
           </div>
         </div>
-
         <p className="text-center text-meta text-[#C7CCD6] mt-5">
           Don&apos;t have an account?{' '}
           <Link to="/signup" className="font-semibold text-[#FF8A00] hover:text-[#F4B740] hover:underline">
@@ -312,7 +387,7 @@ export const Login: React.FC = () => {
         open={forgotOpen}
         onClose={() => setForgotOpen(false)}
         title="Reset Your Password (Demo)"
-        description="Demo preview: all seeded student accounts use password demo123. Enter your college email to simulate a reset request."
+        description="Demo preview: team accounts use campus123 and the three original accounts use demo123. Enter your college email to simulate a reset request."
         tone="darkGlass"
       >
         <form onSubmit={handleForgotSubmit} className="space-y-4">

@@ -1,10 +1,5 @@
-import type { StudentProfile } from '../types';
-import {
-  API_CONFIG,
-  fetchApi,
-  saveAccessToken,
-  clearAccessToken,
-} from './api';
+import type { StudentProfile, WorkspacePayload } from '../types';
+import { API_CONFIG, fetchApi, ApiError } from './api';
 
 export interface LoginPayload {
   usn: string;
@@ -21,90 +16,35 @@ export interface SignupPayload {
   password: string;
 }
 
-interface BackendAuthResponse {
-  user: {
-    id: number;
-    username: string;
-    full_name: string;
-    role: string;
-  };
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-}
-
 export interface AuthResponse {
   user: StudentProfile;
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-}
-
-function mapBackendUser(
-  raw: BackendAuthResponse['user'],
-  extra?: Partial<StudentProfile>
-): StudentProfile {
-  return {
-    id: `user-${raw.id}`,
-    userId: raw.id,
-    username: raw.username,
-    name: raw.full_name,
-    usn: raw.username,
-    department: extra?.department || '',
-    semester: extra?.semester || '',
-    semesterNumber: extra?.semesterNumber || 1,
-    attendanceThreshold: 75,
-    email: extra?.email || '',
-    university: '',
-    avatarUrl: extra?.avatarUrl || '',
-  };
+  workspace: WorkspacePayload;
 }
 
 export const authService = {
   async login(payload: LoginPayload): Promise<AuthResponse> {
-    const result = await fetchApi<BackendAuthResponse>(
-      API_CONFIG.endpoints.login,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          username: payload.usn.trim().toUpperCase(),
-          password: payload.password,
-        }),
-      }
-    );
-
-    saveAccessToken(result.access_token, payload.rememberMe);
-
-    return {
-      ...result,
-      user: mapBackendUser(result.user),
-    };
+    return fetchApi<AuthResponse>(API_CONFIG.endpoints.login, {
+      method: 'POST',
+      body: JSON.stringify({
+        usn: payload.usn.trim().toUpperCase(),
+        password: payload.password,
+        rememberMe: payload.rememberMe,
+      }),
+    });
   },
 
   async signup(payload: SignupPayload): Promise<AuthResponse> {
-    const result = await fetchApi<BackendAuthResponse>(
-      API_CONFIG.endpoints.signup,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          username: payload.usn.trim().toUpperCase(),
-          full_name: payload.name.trim(),
-          password: payload.password,
-        }),
-      }
-    );
-
-    saveAccessToken(result.access_token, true);
-
-    return {
-      ...result,
-      user: mapBackendUser(result.user, {
+    return fetchApi<AuthResponse>(API_CONFIG.endpoints.signup, {
+      method: 'POST',
+      body: JSON.stringify({
+        name: payload.name.trim(),
         email: payload.email.trim(),
+        usn: payload.usn.trim().toUpperCase(),
         department: payload.department.trim(),
         semester: payload.semester,
-        semesterNumber: Number(payload.semester) || 1,
+        password: payload.password,
       }),
-    };
+    });
   },
 
   async getSession(): Promise<{
@@ -112,24 +52,23 @@ export const authService = {
     user?: StudentProfile;
   }> {
     try {
-      const result = await fetchApi<{
-        id: number;
-        username: string;
-        full_name: string;
-        role: string;
-      }>(API_CONFIG.endpoints.session, { method: 'GET' });
-
-      return {
-        authenticated: true,
-        user: mapBackendUser(result),
-      };
+      return await fetchApi<{
+        authenticated: boolean;
+        user?: StudentProfile;
+      }>(API_CONFIG.endpoints.session, {
+        method: 'GET',
+      });
     } catch (error) {
-      clearAccessToken();
+      if (error instanceof ApiError && error.status === 401) {
+        return { authenticated: false };
+      }
       throw error;
     }
   },
 
   async logout(): Promise<void> {
-    clearAccessToken();
+    await fetchApi<{ ok: boolean }>(API_CONFIG.endpoints.logout, {
+      method: 'POST',
+    });
   },
 };

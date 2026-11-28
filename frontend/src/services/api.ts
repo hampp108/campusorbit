@@ -46,8 +46,8 @@ export const API_CONFIG = {
   baseUrl: import.meta.env.VITE_API_BASE_URL || '',
   endpoints: {
     login: '/api/auth/login',
-    signup: '/api/auth/register',
-    session: '/api/auth/me',
+    signup: '/api/auth/signup',
+    session: '/api/auth/session',
     logout: '/api/auth/logout',
     workspace: '/api/workspace',
     workspaceReset: '/api/workspace/reset',
