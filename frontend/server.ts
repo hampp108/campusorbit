@@ -26,6 +26,16 @@ const SESSION_COOKIE_NAME = 'campusorbit_session';
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 
+const pendingAttendanceImports = new Map<
+  string,
+  {
+    userId: number;
+    rows: { subjectId: number; attended: number; total: number }[];
+    expiresAt: number;
+  }
+>();
+
+
 interface AuthedRequest extends Request {
   authUserId?: number;
   authUsn?: string;

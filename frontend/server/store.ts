@@ -32,6 +32,28 @@ class StoreManager {
     }
     this.db = this.loadDb();
     this.sessions = this.loadSessions();
+    this.ensureDemoAccount();
+  }
+
+  private ensureDemoAccount(): void {
+    const existing = this.findUserByIdentifier('DEMO003');
+
+    if (existing) {
+      const { salt, hash } = hashPassword('campus123');
+      existing.passwordSalt = salt;
+      existing.passwordHash = hash;
+      this.saveDb();
+      return;
+    }
+
+    this.createUser({
+      name: 'Seemakurthi Koushitha',
+      email: 'demo003@campusorbit.demo',
+      usn: 'DEMO003',
+      department: 'Computer Science and Engineering',
+      semester: '5',
+      password: 'campus123',
+    });
   }
 
   private loadDb(): DatabaseState {
