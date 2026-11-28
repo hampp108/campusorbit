@@ -21,7 +21,25 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
-from backend.vector_store import add_chunks as vector_add_chunks, search as vector_search, collection_count as vector_count
+def vector_add_chunks(chunks):
+    if os.getenv("ENABLE_VECTOR_SEARCH", "true").lower() != "true":
+        return 0
+    from backend.vector_store import add_chunks
+    return add_chunks(chunks)
+
+
+def vector_search(query, limit=5):
+    if os.getenv("ENABLE_VECTOR_SEARCH", "true").lower() != "true":
+        return []
+    from backend.vector_store import search
+    return search(query, limit)
+
+
+def vector_count():
+    if os.getenv("ENABLE_VECTOR_SEARCH", "true").lower() != "true":
+        return 0
+    from backend.vector_store import collection_count
+    return collection_count()
 
 try:
     import fitz  # PyMuPDF
@@ -197,17 +215,6 @@ class ChatRequest(BaseModel):
 @app.on_event("startup")
 def startup() -> None:
     init_db()
-    # Seed ChromaDB from the supplied pre-extracted document chunks.
-    # Stable IDs in vector_store.py prevent duplicate records on restart.
-    chunks_file = DATA_DIR / "document_chunks.json"
-    if chunks_file.exists():
-        try:
-            prepared = json.loads(chunks_file.read_text(encoding="utf-8"))
-            if isinstance(prepared, list):
-                vector_add_chunks(prepared)
-        except Exception as exc:
-            # Keep the API available; /health reports vector-store status.
-            print(f"ChromaDB initial indexing warning: {exc}")
 
 @app.get("/")
 def root():
