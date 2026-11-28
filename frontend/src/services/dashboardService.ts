@@ -60,6 +60,45 @@ export const dashboardService = {
     });
   },
 
+  async previewAttendanceImport(file: File): Promise<{
+    token: string;
+    preview: Array<{
+      subjectId: number;
+      subjectName: string;
+      subjectCode: string;
+      attended: number;
+      total: number;
+    }>;
+  }> {
+    if (!file.name.toLowerCase().endsWith('.pdf') || file.size > 10 * 1024 * 1024) {
+      throw new Error('Please select a PDF smaller than 10 MB.');
+    }
+
+    const contentBase64 = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        resolve(result.split(',')[1] || '');
+      };
+      reader.onerror = () => reject(new Error('Could not read PDF.'));
+      reader.readAsDataURL(file);
+    });
+
+    return fetchApi('/api/attendance/import/preview', {
+      method: 'POST',
+      body: JSON.stringify({ fileName: file.name, contentBase64 }),
+    });
+  },
+
+  async confirmAttendanceImport(token: string): Promise<{
+    attendance: AttendanceSubject[];
+  }> {
+    return fetchApi('/api/attendance/import/confirm', {
+      method: 'POST',
+      body: JSON.stringify({ token }),
+    });
+  },
+
   async adjustAttendance(
     id: string,
     deltaAttended: number,

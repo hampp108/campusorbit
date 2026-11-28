@@ -144,11 +144,7 @@ class StoreManager {
     const starterWorkspace: StudentWorkspaceState = {
       ...seedTemplate,
       subjects: seedTemplate.subjects.slice(0, 4),
-      attendance: seedTemplate.attendance.slice(0, 4).map((a) => ({
-        ...a,
-        attended: 38,
-        total: 48,
-      })),
+      attendance: [],
       assignments: seedTemplate.assignments.slice(0, 3),
       examinations: seedTemplate.examinations.slice(0, 4).map((e) => ({
         ...e,

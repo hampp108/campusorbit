@@ -1,3 +1,4 @@
+import { PDFParse } from 'pdf-parse';
 import { GoogleGenAI } from '@google/genai';
 import type {
   AgentActivityStep,
@@ -94,6 +95,26 @@ export function extractTextFromPdfBuffer(buffer: Buffer, fileName: string): stri
   // Fallback using filename tokens when PDF stream is compressed
   const cleanName = fileName.replace(/\.pdf$/i, '').replace(/[_]+/g, ' ');
   return `Uploaded campus circular: ${cleanName}. Indexed for student retrieval and schedule cross-checking.`;
+}
+
+export async function extractAttendancePdfText(
+  buffer: Buffer,
+  fileName: string,
+): Promise<string> {
+  const parser = new PDFParse({ data: buffer });
+
+  try {
+    const result = await parser.getText();
+    const extractedText = result.text.replace(/\s+/g, ' ').trim();
+
+    if (!extractedText) {
+      throw new Error(`No readable text found in attendance PDF: ${fileName}`);
+    }
+
+    return extractedText.slice(0, 8000);
+  } finally {
+    await parser.destroy();
+  }
 }
 
 export function chunkExtractedText(text: string, fileName: string): DocumentChunk[] {

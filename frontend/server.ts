@@ -14,6 +14,7 @@ import {
   chunkExtractedText,
   detectConflictsOnDocumentUpload,
   extractTextFromPdfBuffer,
+  extractAttendancePdfText,
   formatIsoToShortDate,
   generateConflictRecommendation,
   streamRagAnswer,
@@ -417,6 +418,139 @@ async function startServer() {
   // --------------------------------------------------------------------------
   // Academic Tracking Endpoints (Attendance, Assignments, Planner, Events, Notifications)
   // --------------------------------------------------------------------------
+
+  app.post('/api/attendance/import/preview', requireAuth, async (req: AuthedRequest, res) => {
+    try {
+      const ws = store.getWorkspace(req.authUserId!);
+      if (!ws) {
+        res.status(404).json({ error: 'Workspace not found.' });
+        return;
+      }
+
+      const { fileName, contentBase64 } = req.body as {
+        fileName?: string;
+        contentBase64?: string;
+      };
+
+      if (!fileName?.toLowerCase().endsWith('.pdf') || !contentBase64) {
+        res.status(400).json({ error: 'Please upload a valid PDF attendance report.' });
+        return;
+      }
+
+      const buffer = Buffer.from(contentBase64, 'base64');
+      if (!buffer.length || buffer.length > MAX_PDF_BYTES) {
+        res.status(400).json({ error: 'PDF must be smaller than 10 MB.' });
+        return;
+      }
+
+      const extracted = await extractAttendancePdfText(buffer, fileName);
+      const usnMatch = extracted.match(/\bUSN\s*[:\-]\s*([A-Z0-9]+)/i);
+
+      if (!usnMatch || usnMatch[1].toUpperCase() !== req.authUsn?.toUpperCase()) {
+        res.status(403).json({ error: 'The USN in this PDF does not match your logged-in account.' });
+        return;
+      }
+
+      const matches = [...extracted.matchAll(
+        /Subject\s*:\s*(.+?)\s+Attended\s*:\s*(\d+)\s+Total Classes\s*:\s*(\d+)/gi
+      )];
+
+      if (!matches.length) {
+        res.status(400).json({ error: 'No attendance records found in the PDF.' });
+        return;
+      }
+
+      const rows = matches.map((match) => {
+        const name = match[1].trim().toLowerCase();
+        const subject = ws.subjects.find(
+          (s) => s.name.trim().toLowerCase() === name ||
+                 s.code.trim().toLowerCase() === name
+        );
+
+        const attended = Number(match[2]);
+        const total = Number(match[3]);
+
+        if (!subject || total <= 0 || attended > total) {
+          throw new Error(`Invalid or unmatched subject: ${match[1].trim()}`);
+        }
+
+        return {
+          subjectId: subject.id,
+          subjectName: subject.name,
+          subjectCode: subject.code,
+          attended,
+          total,
+        };
+      });
+
+      if (new Set(rows.map((r) => r.subjectId)).size !== rows.length) {
+        res.status(400).json({ error: 'Duplicate subject records found.' });
+        return;
+      }
+
+      const token = crypto.randomBytes(24).toString('hex');
+      pendingAttendanceImports.set(token, {
+        userId: req.authUserId!,
+        rows: rows.map(({ subjectId, attended, total }) => ({
+          subjectId,
+          attended,
+          total,
+        })),
+        expiresAt: Date.now() + 10 * 60 * 1000,
+      });
+
+      res.json({ token, preview: rows });
+    } catch (error) {
+      res.status(400).json({
+        error: error instanceof Error ? error.message : 'Could not read attendance PDF.',
+      });
+    }
+  });
+
+  app.post('/api/attendance/import/confirm', requireAuth, (req: AuthedRequest, res) => {
+    const { token } = req.body as { token?: string };
+    const staged = token ? pendingAttendanceImports.get(token) : undefined;
+
+    if (!staged || staged.userId !== req.authUserId || staged.expiresAt < Date.now()) {
+      res.status(400).json({ error: 'Preview expired. Please upload the PDF again.' });
+      return;
+    }
+
+    const ws = store.getWorkspace(req.authUserId!);
+    if (!ws) {
+      res.status(404).json({ error: 'Workspace not found.' });
+      return;
+    }
+
+    for (const row of staged.rows) {
+      const subject = ws.subjects.find((s) => s.id === row.subjectId);
+      if (!subject) continue;
+
+      const existing = ws.attendance.find((a) => a.subjectId === subject.id);
+
+      if (existing) {
+        existing.attended = row.attended;
+        existing.total = row.total;
+      } else {
+        ws.attendance.push({
+          id: `att-${subject.id}`,
+          recordId: subject.id,
+          subjectId: subject.id,
+          courseCode: subject.code,
+          courseName: subject.name,
+          subjectColor: subject.color,
+          attended: row.attended,
+          total: row.total,
+          requiredPercentage: ws.settings.attendanceThreshold,
+        });
+      }
+    }
+
+    pendingAttendanceImports.delete(token!);
+    store.saveDb();
+    res.json({ attendance: ws.attendance });
+  });
+
   app.post('/api/attendance/:id/adjust', requireAuth, (req: AuthedRequest, res) => {
     const ws = store.getWorkspace(req.authUserId!);
     if (!ws) {

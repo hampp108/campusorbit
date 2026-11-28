@@ -23,6 +23,7 @@ import {
 import { PageHeader } from '../components/PageHeader';
 import { AttendanceProgressBar, StatusText } from '../components/UiPrimitives';
 import { useApp } from '../context/AppContext';
+import { dashboardService } from '../services/dashboardService';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import {
   evaluateOverallAttendance,
@@ -30,10 +31,43 @@ import {
 } from '../utils/attendance';
 
 export const Attendance: React.FC = () => {
-  const { user, attendance, settings, updateSettings, adjustSubjectAttendance, resetDemoData } =
+  const { user, attendance, settings, updateSettings, adjustSubjectAttendance, resetDemoData, refreshWorkspace } =
     useApp();
 
   const [thresholdInput, setThresholdInput] = useState(settings.attendanceThreshold);
+  const [preview, setPreview] = useState<Awaited<ReturnType<typeof dashboardService.previewAttendanceImport>> | null>(null);
+  const [uploadError, setUploadError] = useState('');
+  const [uploadBusy, setUploadBusy] = useState(false);
+
+  const uploadAttendance = async (file?: File) => {
+    if (!file) return;
+    setUploadError('');
+    setPreview(null);
+    setUploadBusy(true);
+    try {
+      setPreview(await dashboardService.previewAttendanceImport(file));
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : 'Upload failed.');
+    } finally {
+      setUploadBusy(false);
+    }
+  };
+
+  const confirmAttendance = async () => {
+    if (!preview) return;
+    setUploadBusy(true);
+    setUploadError('');
+    try {
+      await dashboardService.confirmAttendanceImport(preview.token);
+      await refreshWorkspace();
+      setPreview(null);
+    } catch (e) {
+      setUploadError(e instanceof Error ? e.message : 'Could not save attendance.');
+    } finally {
+      setUploadBusy(false);
+    }
+  };
+
 
   useEffect(() => {
     setThresholdInput(settings.attendanceThreshold);
@@ -72,7 +106,42 @@ export const Attendance: React.FC = () => {
         }
       />
 
+      <section className="mb-6 rounded-xl border p-5 bg-white dark:bg-[#15181D]">
+        <h2 className="font-semibold mb-2">Upload Your Attendance PDF</h2>
+        <p className="text-sm mb-3">Upload your college report for USN {user.usn}. Review the extracted data before saving.</p>
+        <input type="file" accept=".pdf,application/pdf" disabled={uploadBusy}
+          onChange={(e) => { void uploadAttendance(e.target.files?.[0]); e.target.value = ''; }} />
+        {uploadBusy && <p className="mt-2 text-sm">Processing...</p>}
+        {uploadError && <p role="alert" className="mt-2 text-sm text-red-600">{uploadError}</p>}
+        {preview && <div className="mt-4">
+          <h3 className="font-semibold mb-2">Review attendance</h3>
+          {preview.preview.map(row => <p key={row.subjectId} className="text-sm py-1">
+            {row.subjectName} ({row.subjectCode}): {row.attended}/{row.total}
+          </p>)}
+          <button type="button" disabled={uploadBusy} onClick={() => void confirmAttendance()}
+            className="mt-3 rounded-lg bg-black text-white px-4 py-2 text-sm">
+            Confirm and Save
+          </button>
+        </div>}
+      </section>
+
       {/* OVERALL ATTENDANCE + SUBJECT CHART */}
+      {attendance.length === 0 ? (
+        <section className="mb-7 rounded-xl border border-dashed border-[#D6D0C4] dark:border-[#343A46] bg-white dark:bg-[#15181D] p-10 text-center">
+          <div className="mx-auto max-w-lg">
+            <h2 className="font-display text-2xl font-semibold text-[#171717] dark:text-[#F8F6F0] mb-3">
+              No Attendance Data Yet
+            </h2>
+            <p className="text-sm text-[#6B7280] dark:text-[#9CA3AF] leading-relaxed">
+              Your attendance records will appear here after you upload your
+              college attendance report and confirm the extracted information.
+              No sample attendance figures are being displayed.
+            </p>
+          </div>
+        </section>
+      ) : (
+
+      <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-7">
         <FadeSlideUp className="lg:col-span-5">
           <section className="h-full rounded-xl bg-[#0B0D10] text-white border border-[#242933] p-6 flex flex-col justify-between">
@@ -292,6 +361,9 @@ export const Attendance: React.FC = () => {
           })}
         </StaggerContainer>
       </section>
+
+      </>
+      )}
 
       {/* TRANSPARENT CALCULATION EXPLANATION */}
       <motion.section
